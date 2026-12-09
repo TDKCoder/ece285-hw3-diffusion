@@ -14,7 +14,12 @@ Homework_3.pdf
 # (Contents are ignored instead of the folder itself, so the ! rules below can re-include files.)
 runs/*/gen_*/*
 !runs/*/gen_*/grid.png
-!runs/*/gen_*/metrics.json
+!runs/*/gen_*/metrics*.json
 !runs/*/gen_*/sampling.json
 
 __pycache__/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out

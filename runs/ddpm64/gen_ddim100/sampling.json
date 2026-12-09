@@ -1,0 +1,16 @@
+{
+  "run": "runs/ddpm64",
+  "n": 5000,
+  "batch_size": 250,
+  "sampler": "ddim",
+  "steps": 100,
+  "eta": 0.0,
+  "seed": 0,
+  "out": null,
+  "ckpt_step": 40000,
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "network_evals_per_image": 100,
+  "sampling_seconds": 935.3,
+  "total_seconds": 937.8,
+  "ms_per_image": 187.06
+}

@@ -1,0 +1,123 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup{font=small,skip=3pt}
+\setlength{\bibsep}{1pt plus 0.5pt}
+\graphicspath{{../runs/ddpm64/}{../runs/ddpm64/gen_ddim100/}}
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+
+\title{Histopathology Image Generation with a DDPM}
+
+\author{%
+  Rohan Nambimadom \\
+  UC San Diego, ECE 285 \\
+  \texttt{rnambimadom@ucsd.edu} \quad PID: A17685592
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We implement a denoising diffusion probabilistic model (DDPM) from scratch and train it on the 5{,}179 H\&E-stained patches of the Histopathology collection at $64\times64$. A 25M-parameter U-Net trained for 3.6\,h on a laptop GPU produces samples with realistic stain colors, nuclei, and textures. With 100 DDIM steps it reaches FID 30.0 and IS 2.44 (real: 3.00) under PyTorch-Ignite; at 2{,}500 samples FID is 35.1 against a real-vs-real floor of 9.4. Samples are not copies of training images. The main failure is over-smoothing: about $2.5\times$ too many low-detail and blank tiles.
+\end{abstract}
+
+\section{Problem Formulation}
+Diffusion models~\cite{sohl2015deep,ho2020ddpm} learn to reverse a gradual Gaussian corruption of the data with a simple regression loss. Histopathology is a demanding target: realism depends on fine texture and on the narrow color range of hematoxylin and eosin (H\&E) staining, and with only 5{,}179 images memorization is a real risk. Let $x_0\in[-1,1]^{3\times64\times64}$ be a tissue patch. The forward process adds Gaussian noise over $T{=}1000$ steps with a linear schedule $\beta_t\in[10^{-4},0.02]$, so $q(x_t\mid x_0)=\mathcal{N}(\sqrt{\bar\alpha_t}\,x_0,(1-\bar\alpha_t)I)$ with $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$. A network $\epsilon_\theta(x_t,t)$ learns to predict the added noise~\cite{ho2020ddpm}:
+\begin{equation}
+\textstyle\mathcal{L}(\theta)=\mathbb{E}_{x_0,\,t\sim\mathcal{U}\{1,T\},\,\epsilon\sim\mathcal{N}(0,I)}\big\|\epsilon-\epsilon_\theta\big(\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\;t\big)\big\|_2^2 .
+\label{eq:loss}
+\end{equation}
+Ancestral sampling denoises $x_T\sim\mathcal{N}(0,I)$ over all $T$ steps. DDIM~\cite{song2021ddim} reuses the same network on a 100-step subsequence, deterministically ($\eta{=}0$), clipping the predicted $\hat x_0$ to $[-1,1]$ at each step.
+\textbf{Metrics.} IS~\cite{salimans2016improved} is $\exp\big(\mathbb{E}_x\mathrm{KL}(p(y|x)\,\|\,p(y))\big)$ under an ImageNet InceptionV3 (higher is better). FID~\cite{heusel2017gans} is the Fréchet distance between Gaussians fit to Inception features of real and generated images (lower is better).
+
+\section{Method and Experimental Setup}
+\textbf{Data and architecture.} All patches ($256^2$ RGB) are resized to $64^2$ (bicubic) and scaled to $[-1,1]$. Each training image gets a random flip/$90^\circ$ rotation (8 options); tissue has no canonical orientation, so this does not change the distribution. $\epsilon_\theta$ is a DDPM-style U-Net~\cite{ronneberger2015unet,ho2020ddpm} with 25.3M parameters, four resolution levels (64 to 8) with $64\cdot(1,2,4,4)$ channels, and two residual blocks per level (GroupNorm, SiLU, dropout 0.1). A sinusoidal timestep embedding enters every block. Self-attention runs at $16^2$ and in the bottleneck. Samples use an EMA of the weights (Table~\ref{tab:hparams}).
+
+
+\textbf{Evaluation and compute.} Following the PyTorch-Ignite guide, \texttt{FID} and \texttt{InceptionScore} run in an Ignite \texttt{Engine} on (generated, real) batches resized to $299^2$ (PIL bilinear). As in the tutorial, inputs stay in $[0,1]$ and are not ImageNet-normalized, so absolute values are not comparable to published FID/IS or to our Homework~2 report. Ignite's default FID (FID$_{1000}$) uses the 1000-way softmax output, so we also report the standard FID on 2048-d pool features (FID$_{2048}$). We score 5{,}000 samples against 5{,}000 random training images. FID is biased upward at small $n$, so we compare 2{,}500 samples with a real-vs-real floor. Training takes 217\,min on one RTX 5070 Laptop GPU (8\,GB), and DDIM sampling takes 187\,ms per image.
+
+\section{Results and Discussion}
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.355\textwidth}
+\includegraphics[width=\linewidth]{loss.pdf}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.625\textwidth}
+\includegraphics[width=\linewidth]{nearest_neighbors_closest_textured.pdf}
+\end{minipage}\\[0.3em]
+\includegraphics[width=\textwidth]{samples_uncurated_2x16.png}
+\vspace{-1.2em}
+\caption{Top left: training loss (Eq.~\ref{eq:loss}; faint: mean per 100 steps, bold: centered moving average). Top right: the 8 closest textured samples (pixel std ${\ge}20$) out of 5{,}000 by nearest-neighbor distance, above their nearest training images (matching flip/rotation); none is a copy. Bottom: the first 32 samples (uncurated; DDIM-100, EMA weights).}
+\label{fig:main}
+\vspace{-0.4em}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{minipage}[t]{0.41\textwidth}
+\centering
+\caption{Hyperparameters.}
+\label{tab:hparams}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Resolution / batch & $64^2$ / 64 \\
+Steps & 40k ($\approx$494 epochs) \\
+AdamW lr & $2{\times}10^{-4}$, 1k warmup \\
+$T$ / $\beta$ schedule & 1000 / linear \\
+Grad clip / EMA & 1.0 / 0.9995 \\
+Precision / sampler & bf16 / DDIM-100 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}
+\centering
+\caption{IS and FID (PyTorch-Ignite). Real halves: two disjoint halves of the training set, the FID floor at $n{=}2{,}500$.}
+\label{tab:metrics}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $n$ & IS $\uparrow$ & FID$_{1000}$ $\downarrow$ & FID$_{2048}$ $\downarrow$ \\
+\midrule
+Real images & 5000 & 3.00 & -- & -- \\
+Generated & 5000 & 2.44 & 0.0150 & 30.0 \\
+Generated & 2500 & 2.39 & 0.0172 & 35.1 \\
+Real halves (floor) & 2500 & 3.01 & 0.0051 & 9.4 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\vspace{-0.4em}
+\end{table}
+
+\textbf{Training.} The loss falls from 0.97 to 0.040 within the 1k warmup steps, then to 0.031 by 15k steps, and stays flat (Fig.~\ref{fig:main}, top left). Samples keep improving after the plateau: at 5k steps many have green, blue or orange tints with no H\&E counterpart, while at 40k nearly all have correct stain colors.
+\textbf{Samples and metrics.} Samples show nuclei clusters, fibrous stroma, red blood cells, and background (Fig.~\ref{fig:main}, bottom). At matched $n$, FID$_{2048}$ is $3.7\times$ the real-vs-real floor (35.1 vs.\ 9.4), and FID$_{1000}$ agrees ($3.4\times$; Table~\ref{tab:metrics}). IS is low even for real images, since tissue resembles no ImageNet class; the model reaches 81\% of real IS.
+\textbf{Memorization.} We find each sample's nearest training image under all 8 flips/rotations ($L_2$ over pixels in $[0,1]$). The median distance (17.1) matches the real-to-real leave-one-out median (16.4), and even the closest textured samples are not copies: they match their neighbors only in average color (Fig.~\ref{fig:main}, top right). The real set itself has 38 near-duplicates ($L_2{<}2$), all blank background tiles.
+
+\textbf{Over-smoothing.} The model matches the data on average but undershoots its detail. Typical samples are as far from the training set as real images are from each other, yet near-uniform tiles are about $2.5\times$ too common: 2.02\% vs.\ 0.70\% of samples have pixel std below 5 (0--255 scale), and 7.12\% vs.\ 2.92\% below 20. The 5th percentile of std is 15 vs.\ 25. Among them are 15 dark uniform tiles, a kind that never occurs in the real data. 10.9\% of samples (9.6\% of textured ones) lie closer to a training image than the real 5th-percentile distance, versus 5\% expected, and these are over-smoothed tiles, not copies. The lower IS points the same way.
+\textbf{Limitations.} We did not test the likely causes. (i) Deterministic DDIM sampling ($\eta{=}0$) with 100 steps, $10\times$ fewer network evaluations than ancestral sampling. (ii) The 25M-parameter U-Net was sized to fit 8\,GB of GPU memory. (iii) Downsampling to $64^2$ discards most nuclear detail. Results are from one seed, and Inception-based metrics are a weak proxy for histological realism.
+
+\vspace{-0.4em}
+{\footnotesize
+\begin{thebibliography}{9}
+\bibitem{sohl2015deep} J.~Sohl-Dickstein et al. Deep unsupervised learning using nonequilibrium thermodynamics. \emph{ICML}, 2015.
+\bibitem{ho2020ddpm} J.~Ho, A.~Jain, and P.~Abbeel. Denoising diffusion probabilistic models. \emph{NeurIPS}, 2020.
+\bibitem{song2021ddim} J.~Song, C.~Meng, and S.~Ermon. Denoising diffusion implicit models. \emph{ICLR}, 2021.
+\bibitem{ronneberger2015unet} O.~Ronneberger et al. U-Net: Convolutional networks for biomedical image segmentation. \emph{MICCAI}, 2015.
+\bibitem{salimans2016improved} T.~Salimans et al. Improved techniques for training GANs. \emph{NeurIPS}, 2016.
+\bibitem{heusel2017gans} M.~Heusel et al. GANs trained by a two time-scale update rule converge to a local Nash equilibrium. \emph{NeurIPS}, 2017.
+\end{thebibliography}
+}
+\end{document}

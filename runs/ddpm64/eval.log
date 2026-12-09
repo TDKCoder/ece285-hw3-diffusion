@@ -1,0 +1,172 @@
+bash: /home/rohan/miniconda3/lib/libtinfo.so.6: no version information available (required by bash)
+evaluating generated (runs/ddpm64/gen_ddim100) vs real: 5000 vs 5000 images at 64px
+{
+  "mode": "generated (runs/ddpm64/gen_ddim100) vs real",
+  "n": 5000,
+  "seed": 0,
+  "fid": 0.0149846306414185,
+  "is": 2.436813073113638,
+  "is_real": 3.0023796415099206,
+  "fid_pool3": 30.023704544919894
+}
+evaluating generated (runs/ddpm64/gen_ddim100) vs real: 2500 vs 2500 images at 64px
+{
+  "mode": "generated (runs/ddpm64/gen_ddim100) vs real",
+  "n": 2500,
+  "seed": 0,
+  "fid": 0.01722227559516734,
+  "is": 2.385286887793243,
+  "is_real": 3.0111841463021047,
+  "fid_pool3": 35.10518701286304
+}
+evaluating real half A vs real half B: 2500 vs 2500 images at 64px
+{
+  "mode": "real half A vs real half B",
+  "n": 2500,
+  "seed": 0,
+  "fid": 0.005103712330649934,
+  "is": 3.0111841463021047,
+  "is_real": 2.9939679674020585,
+  "fid_pool3": 9.389796115691809
+}
+{
+  "nn_l2_note": "L2 over 3x64x64 pixels in [0,1]; RMSE per pixel = L2 / sqrt(12288)",
+  "gen_to_real_nn_l2": {
+    "min": 0.0,
+    "p5": 6.501,
+    "median": 17.067,
+    "mean": 17.302
+  },
+  "real_to_real_loo_nn_l2": {
+    "min": 0.0,
+    "p5": 9.642,
+    "median": 16.38,
+    "mean": 16.468
+  },
+  "gen_frac_below_real_p5": 0.1094,
+  "low_variance": {
+    "real": {
+      "n": 5179,
+      "std_quantiles": {
+        "0.01": 8.23,
+        "0.05": 25.03,
+        "0.5": 41.55
+      },
+      "std<5": {
+        "count": 36,
+        "pct": 0.7,
+        "bright": 36,
+        "dark": 0,
+        "other": 0
+      },
+      "std<10": {
+        "count": 67,
+        "pct": 1.29,
+        "bright": 66,
+        "dark": 0,
+        "other": 1
+      },
+      "std<15": {
+        "count": 102,
+        "pct": 1.97,
+        "bright": 98,
+        "dark": 0,
+        "other": 4
+      },
+      "std<20": {
+        "count": 151,
+        "pct": 2.92,
+        "bright": 147,
+        "dark": 0,
+        "other": 4
+      }
+    },
+    "generated": {
+      "n": 5000,
+      "std_quantiles": {
+        "0.01": 2.04,
+        "0.05": 15.03,
+        "0.5": 43.22
+      },
+      "std<5": {
+        "count": 101,
+        "pct": 2.02,
+        "bright": 100,
+        "dark": 1,
+        "other": 0
+      },
+      "std<10": {
+        "count": 168,
+        "pct": 3.36,
+        "bright": 164,
+        "dark": 4,
+        "other": 0
+      },
+      "std<15": {
+        "count": 249,
+        "pct": 4.98,
+        "bright": 237,
+        "dark": 9,
+        "other": 3
+      },
+      "std<20": {
+        "count": 356,
+        "pct": 7.12,
+        "bright": 322,
+        "dark": 15,
+        "other": 19
+      }
+    }
+  },
+  "shown_pairs": [
+    {
+      "generated": 0,
+      "real_index": 2196,
+      "transform": 7,
+      "l2": 22.317
+    },
+    {
+      "generated": 1,
+      "real_index": 988,
+      "transform": 4,
+      "l2": 21.167
+    },
+    {
+      "generated": 2,
+      "real_index": 1532,
+      "transform": 6,
+      "l2": 3.215
+    },
+    {
+      "generated": 3,
+      "real_index": 824,
+      "transform": 6,
+      "l2": 10.576
+    },
+    {
+      "generated": 4,
+      "real_index": 771,
+      "transform": 6,
+      "l2": 34.193
+    },
+    {
+      "generated": 5,
+      "real_index": 1202,
+      "transform": 1,
+      "l2": 9.811
+    },
+    {
+      "generated": 6,
+      "real_index": 1202,
+      "transform": 5,
+      "l2": 8.367
+    },
+    {
+      "generated": 7,
+      "real_index": 3445,
+      "transform": 6,
+      "l2": 23.295
+    }
+  ]
+}
+ALL_DONE

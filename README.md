@@ -59,11 +59,19 @@ python3 train.py --out runs/ddpm64
 # 2. Generate 5000 images with the EMA weights (DDIM, 100 steps; --sampler ddpm for the full 1000-step chain)
 python3 sample.py --run runs/ddpm64 --n 5000
 
-# 3. Inception Score and FID against the real images
+# 3. Inception Score and FID against the real images, at n=5000 and n=2500, and the real-vs-real floor
 python3 evaluate.py --fake runs/ddpm64/gen_ddim100
+python3 evaluate.py --fake runs/ddpm64/gen_ddim100 --n 2500 --out runs/ddpm64/gen_ddim100/metrics_n2500.json
+python3 evaluate.py --real-halves
 
 # 4. Training loss curve
 python3 plot_loss.py --run runs/ddpm64
+
+# Memorization (nearest neighbors) and near-blank tile analysis, plus report figures
+python3 analyze.py --run runs/ddpm64
+
+# Report (2 pages, NeurIPS style)
+cd report && pdflatex report.tex && pdflatex report.tex
 ```
 
 All hyperparameters are flags; `python3 train.py --help` lists them.
@@ -76,7 +84,12 @@ All hyperparameters are flags; `python3 train.py --help` lists them.
 | `runs/ddpm64/loss.csv`, `loss.pdf/.png` | Training loss (mean per 100 steps) and its plot |
 | `runs/ddpm64/samples/step_*.png` | 8×8 EMA sample grids during training (fixed noise) |
 | `runs/ddpm64/gen_ddim100/grid.png` | 64 generated images |
-| `runs/ddpm64/gen_ddim100/metrics.json` | IS and FID |
+| `runs/ddpm64/gen_ddim100/sampling.json` | Sampling settings and timing (GPU seconds, ms per image) |
+| `runs/ddpm64/gen_ddim100/metrics.json`, `metrics_n2500.json` | IS and FID at n=5000 and n=2500 |
+| `runs/real_halves_64/metrics.json` | FID floor: two disjoint halves of the real set (n=2500) |
+| `runs/ddpm64/analysis.json` | Nearest-neighbor distances (generated→real vs real→real), near-duplicate and near-blank tile counts |
+| `runs/ddpm64/nearest_neighbors*.png` | Generated vs nearest real image: first 8 samples, and the 8 closest textured samples |
+| `report/report.pdf` | The report |
 
 ### About the metrics
 
@@ -96,3 +109,4 @@ All hyperparameters are flags; `python3 train.py --help` lists them.
 | `data.py` | Image loading, caching and flip/rotation augmentation |
 | `train.py` | Training loop with bf16 autocast, LR warmup, gradient clipping, EMA and checkpoint resume |
 | `sample.py`, `evaluate.py`, `plot_loss.py` | Generation, IS/FID, loss plot |
+| `analyze.py` | Nearest-neighbor memorization check (over all 8 flips/rotations) and near-blank tile statistics |

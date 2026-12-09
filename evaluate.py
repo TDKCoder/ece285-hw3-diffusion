@@ -17,6 +17,10 @@ scored 0.11 here). The standard 2048-d version is also reported as "fid_pool3" u
 
 The real reference set is the cached training images at the model's resolution. FID needs equal
 numbers of real and fake images; n = min(#fake, #real, --n), real images drawn at random.
+
+--real-halves instead compares two disjoint random halves of the real set (~2500 each) through the
+identical pipeline. That FID is the floor a perfect generator would reach at that sample size. FID is
+biased upward at small n, so compare it with generated-image FID at the same --n.
 """
 
 import argparse
@@ -52,7 +56,11 @@ def load_folder(folder):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--fake", required=True, help="folder of generated PNGs (from sample.py)")
+    p.add_argument("--fake", help="folder of generated PNGs (from sample.py)")
+    p.add_argument("--real-halves", action="store_true", help="FID floor: real half A vs real half B")
+    p.add_argument("--image-size", type=int, default=64, help="real-image resolution for --real-halves")
+    p.add_argument("--out", help="metrics JSON path (default: <fake>/metrics.json or "
+                                 "runs/real_halves_<size>/metrics.json)")
     p.add_argument("--data-dir", default="data/raw/data/Histopathology")
     p.add_argument("--n", type=int, default=5000)
     p.add_argument("--batch-size", type=int, default=100)
@@ -61,14 +69,26 @@ def main():
     args = p.parse_args()
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    fake = load_folder(args.fake)
-    real = load_images(args.data_dir, fake.shape[-1])
-    n = min(len(fake), len(real), args.n)
     g = torch.Generator().manual_seed(args.seed)
-    real = real[torch.randperm(len(real), generator=g)[:n]]
-    fake = fake[:n]
+    if args.real_halves:
+        # "fake" is real half A here, so in the output "is" is the IS of half A.
+        real = load_images(args.data_dir, args.image_size)
+        perm = torch.randperm(len(real), generator=g)
+        n = min(len(real) // 2, args.n)
+        fake, real = real[perm[:n]], real[perm[n:2 * n]]
+        out = Path(args.out or f"runs/real_halves_{args.image_size}/metrics.json")
+    else:
+        if not args.fake:
+            p.error("--fake is required unless --real-halves is given")
+        fake = load_folder(args.fake)
+        real = load_images(args.data_dir, fake.shape[-1])
+        n = min(len(fake), len(real), args.n)
+        real = real[torch.randperm(len(real), generator=g)[:n]]
+        fake = fake[:n]
+        out = Path(args.out or Path(args.fake) / "metrics.json")
     n -= n % args.batch_size  # FID.update needs equal-size (fake, real) batches; keep batches full
-    print(f"evaluating {n} fake vs {n} real images at {fake.shape[-1]}px")
+    mode = "real half A vs real half B" if args.real_halves else f"generated ({args.fake}) vs real"
+    print(f"evaluating {mode}: {n} vs {n} images at {fake.shape[-1]}px")
 
     def evaluation_step(engine, idx):
         sl = slice(idx * args.batch_size, (idx + 1) * args.batch_size)
@@ -84,9 +104,10 @@ def main():
             device=device).attach(evaluator, "fid_pool3")
 
     state = evaluator.run(range(n // args.batch_size), max_epochs=1)
-    results = {"n": n, **{k: float(v) for k, v in state.metrics.items()}}
+    results = {"mode": mode, "n": n, "seed": args.seed, **{k: float(v) for k, v in state.metrics.items()}}
     print(json.dumps(results, indent=2))
-    (Path(args.fake) / "metrics.json").write_text(json.dumps(results, indent=2))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":

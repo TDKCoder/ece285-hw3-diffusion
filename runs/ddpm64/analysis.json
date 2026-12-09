@@ -1,0 +1,230 @@
+{
+  "nn_l2_note": "L2 over 3x64x64 pixels in [0,1]; RMSE per pixel = L2 / sqrt(12288)",
+  "gen_to_real_nn_l2": {
+    "min": 0.0,
+    "p5": 6.501,
+    "median": 17.067,
+    "mean": 17.302
+  },
+  "real_to_real_loo_nn_l2": {
+    "min": 0.0,
+    "p5": 9.642,
+    "median": 16.38,
+    "mean": 16.468
+  },
+  "gen_frac_below_real_p5": 0.1094,
+  "textured_only_std>=20": {
+    "gen_n": 4644,
+    "real_n": 5028,
+    "gen_to_real_nn_l2": {
+      "min": 5.179,
+      "p5": 9.798,
+      "median": 17.598,
+      "mean": 18.216
+    },
+    "real_to_real_loo_nn_l2": {
+      "min": 3.707,
+      "p5": 11.07,
+      "median": 16.489,
+      "mean": 16.833
+    },
+    "gen_frac_below_real_p5": 0.0963
+  },
+  "real_near_duplicates_l2<2.0": {
+    "images": 38,
+    "both_std<5": 32,
+    "both_std<20": 38,
+    "bright_mean>200": 38,
+    "std_max": 6.59
+  },
+  "low_variance": {
+    "real": {
+      "n": 5179,
+      "std_quantiles": {
+        "0.01": 8.23,
+        "0.05": 25.03,
+        "0.5": 41.55
+      },
+      "std<5": {
+        "count": 36,
+        "pct": 0.7,
+        "bright": 36,
+        "dark": 0,
+        "other": 0
+      },
+      "std<10": {
+        "count": 67,
+        "pct": 1.29,
+        "bright": 66,
+        "dark": 0,
+        "other": 1
+      },
+      "std<15": {
+        "count": 102,
+        "pct": 1.97,
+        "bright": 98,
+        "dark": 0,
+        "other": 4
+      },
+      "std<20": {
+        "count": 151,
+        "pct": 2.92,
+        "bright": 147,
+        "dark": 0,
+        "other": 4
+      }
+    },
+    "generated": {
+      "n": 5000,
+      "std_quantiles": {
+        "0.01": 2.04,
+        "0.05": 15.03,
+        "0.5": 43.22
+      },
+      "std<5": {
+        "count": 101,
+        "pct": 2.02,
+        "bright": 100,
+        "dark": 1,
+        "other": 0
+      },
+      "std<10": {
+        "count": 168,
+        "pct": 3.36,
+        "bright": 164,
+        "dark": 4,
+        "other": 0
+      },
+      "std<15": {
+        "count": 249,
+        "pct": 4.98,
+        "bright": 237,
+        "dark": 9,
+        "other": 3
+      },
+      "std<20": {
+        "count": 356,
+        "pct": 7.12,
+        "bright": 322,
+        "dark": 15,
+        "other": 19
+      }
+    }
+  },
+  "uncurated_pairs": [
+    {
+      "generated": 0,
+      "real_index": 2196,
+      "transform": 7,
+      "l2": 22.317,
+      "gen_std": 44.9
+    },
+    {
+      "generated": 1,
+      "real_index": 988,
+      "transform": 4,
+      "l2": 21.167,
+      "gen_std": 53.9
+    },
+    {
+      "generated": 2,
+      "real_index": 1532,
+      "transform": 6,
+      "l2": 3.215,
+      "gen_std": 8.6
+    },
+    {
+      "generated": 3,
+      "real_index": 824,
+      "transform": 6,
+      "l2": 10.576,
+      "gen_std": 31.9
+    },
+    {
+      "generated": 4,
+      "real_index": 771,
+      "transform": 6,
+      "l2": 34.193,
+      "gen_std": 84.4
+    },
+    {
+      "generated": 5,
+      "real_index": 1202,
+      "transform": 1,
+      "l2": 9.811,
+      "gen_std": 23.5
+    },
+    {
+      "generated": 6,
+      "real_index": 1202,
+      "transform": 5,
+      "l2": 8.367,
+      "gen_std": 17.9
+    },
+    {
+      "generated": 7,
+      "real_index": 3445,
+      "transform": 6,
+      "l2": 23.295,
+      "gen_std": 51.4
+    }
+  ],
+  "closest_textured_pairs": [
+    {
+      "generated": 181,
+      "real_index": 3196,
+      "transform": 2,
+      "l2": 5.179,
+      "gen_std": 26.9
+    },
+    {
+      "generated": 1408,
+      "real_index": 3196,
+      "transform": 2,
+      "l2": 5.797,
+      "gen_std": 28.1
+    },
+    {
+      "generated": 4773,
+      "real_index": 3196,
+      "transform": 1,
+      "l2": 5.996,
+      "gen_std": 22.3
+    },
+    {
+      "generated": 947,
+      "real_index": 824,
+      "transform": 3,
+      "l2": 6.163,
+      "gen_std": 26.9
+    },
+    {
+      "generated": 4258,
+      "real_index": 2155,
+      "transform": 1,
+      "l2": 6.244,
+      "gen_std": 23.2
+    },
+    {
+      "generated": 11,
+      "real_index": 2629,
+      "transform": 0,
+      "l2": 6.366,
+      "gen_std": 21.9
+    },
+    {
+      "generated": 4276,
+      "real_index": 824,
+      "transform": 0,
+      "l2": 6.385,
+      "gen_std": 27.1
+    },
+    {
+      "generated": 4940,
+      "real_index": 1113,
+      "transform": 3,
+      "l2": 6.626,
+      "gen_std": 30.5
+    }
+  ]
+}
