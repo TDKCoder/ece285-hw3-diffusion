@@ -1,0 +1,20 @@
+# Dataset (download from Kaggle, see README) and the preprocessed image cache
+data/
+data/cache/
+
+# Checkpoints
+*.pt
+*.tmp
+
+# Assignment handout and Windows download metadata
+Homework_3.pdf
+*:Zone.Identifier
+
+# Generated images: ignore the individual PNGs but keep the grid, metrics and sampling settings.
+# (Contents are ignored instead of the folder itself, so the ! rules below can re-include files.)
+runs/*/gen_*/*
+!runs/*/gen_*/grid.png
+!runs/*/gen_*/metrics.json
+!runs/*/gen_*/sampling.json
+
+__pycache__/
