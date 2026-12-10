@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-We implement a denoising diffusion probabilistic model (DDPM) from scratch and train it on the 5{,}179 H\&E-stained patches of the Histopathology collection at $64\times64$. A 25M-parameter U-Net trained for 3.6\,h on a laptop GPU produces samples with realistic stain colors, nuclei, and textures. With 100 DDIM steps it reaches FID 30.0 and IS 2.44 (real: 3.00) under PyTorch-Ignite; at 2{,}500 samples FID is 35.1 against a real-vs-real floor of 9.4. Samples are not copies of training images. The main failure is over-smoothing: about $2.5\times$ too many low-detail and blank tiles.
+We implement a denoising diffusion probabilistic model (DDPM) from scratch and train it on the 5{,}179 H\&E-stained patches of the Histopathology collection at $64\times64$. A 25M-parameter U-Net trained for 3.6\,h on a laptop GPU produces samples with realistic stain colors, nuclei, and textures. With 100 DDIM steps it reaches FID 30.0 and IS 2.44 (real: 3.00) under PyTorch-Ignite; at 2{,}500 samples FID is 35.1 against a real-vs-real floor of 9.4. Samples are not copies of training images. The main failure is over-smoothing: about $2.5\times$ too many low-detail and blank tiles. Code: \url{https://github.com/TDKCoder/ece285-hw3-diffusion}.
 \end{abstract}
 
 \section{Problem Formulation}
